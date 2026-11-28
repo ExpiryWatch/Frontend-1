@@ -135,27 +135,45 @@ function populateSelect(select, entries) {
 }
 
 async function loadInventory() {
-  pageError.textContent = '';
-  retryButton.hidden = true;
-  loadingMessage.hidden = false;
-  try {
-    const [items, categories, locations] = await Promise.all([
-      request(inventoryPath), request('/categories/'), request('/storage-locations/')
-    ]);
-    storageLocations = new Map(locations.map(({ id, name }) => [id, name]));
-    populateSelect(controls.category_id, categories);
-    populateSelect(controls.storage_location_id, locations);
-    populateSelect(categoryFilter, categories);
-    populateSelect(locationFilter, locations);
-    products = items;
-    renderProducts();
-    addButton.disabled = false;
-  } catch (error) {
-    pageError.textContent = errorMessage(error);
-    retryButton.hidden = false;
-  } finally {
-    loadingMessage.hidden = true;
-  }
+    const section = document.querySelector('.products');
+
+    section.dataset.state = 'loading';
+    section.setAttribute('aria-busy', 'true');
+
+    pageError.textContent = '';
+    retryButton.hidden = true;
+    loadingMessage.hidden = false;
+    addButton.disabled = true;
+
+    try {
+        const [items, categories, locations] = await Promise.all([
+            request(inventoryPath),
+            request('/categories/'),
+            request('/storage-locations/')
+        ]);
+
+        storageLocations = new Map(
+            locations.map(({ id, name }) => [id, name])
+        );
+
+        populateSelect(controls.category_id, categories);
+        populateSelect(controls.storage_location_id, locations);
+        populateSelect(categoryFilter, categories);
+        populateSelect(locationFilter, locations);
+
+        products = items;
+        renderProducts();
+
+        section.dataset.state = 'ready';
+        addButton.disabled = false;
+    } catch (error) {
+        section.dataset.state = 'error';
+        pageError.textContent = errorMessage(error);
+        retryButton.hidden = false;
+    } finally {
+        loadingMessage.hidden = true;
+        section.setAttribute('aria-busy', 'false');
+    }
 }
 
 function createCard(product) {

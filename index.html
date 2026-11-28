@@ -99,16 +99,14 @@
         </header>
         <p id="stock-status" role="status"></p>
 
-        <div>
-            <p id="stock-page-error" class="stock-error" role="alert"></p>
-            <button id="stock-retry" type="button" hidden>
+        <div class="page-error">
+            <p id="stock-page-error" role="alert"></p>
+
+            <button class="add-button" id="stock-retry" type="button" hidden>
                 Повторить загрузку
             </button>
         </div>
 
-        <p id="stock-loading" role="status" hidden>
-            Загружаем продукты…
-        </p>
         <section class="stats" aria-label="Статистика продуктов">
             <div class="stat-card stat-card--with-icon">
                 <span class="stat-card__icon">
@@ -322,6 +320,36 @@
                     </select>
             </div>
 
+            <div id="stock-loading" class="products-loading" role="status" hidden>
+                <p class="products-loading__text">Загружаем продукты…</p>
+
+                <div class="products-loading__grid" aria-hidden="true">
+                    <div class="skeleton-card">
+                        <span class="skeleton skeleton--icon"></span>
+                        <span class="skeleton skeleton--title"></span>
+                        <span class="skeleton skeleton--line"></span>
+                        <span class="skeleton skeleton--line"></span>
+                        <span class="skeleton skeleton--badge"></span>
+                    </div>
+
+                    <div class="skeleton-card">
+                        <span class="skeleton skeleton--icon"></span>
+                        <span class="skeleton skeleton--title"></span>
+                        <span class="skeleton skeleton--line"></span>
+                        <span class="skeleton skeleton--line"></span>
+                        <span class="skeleton skeleton--badge"></span>
+                    </div>
+
+                    <div class="skeleton-card">
+                        <span class="skeleton skeleton--icon"></span>
+                        <span class="skeleton skeleton--title"></span>
+                        <span class="skeleton skeleton--line"></span>
+                        <span class="skeleton skeleton--line"></span>
+                        <span class="skeleton skeleton--badge"></span>
+                    </div>
+                </div>
+            </div>
+
             <div class="products__list">
                 <article class="product-card" data-status="good" data-location="fridge" data-category="dairy">
                     <div>
@@ -450,16 +478,46 @@
             </div>
 
             <div class="products__empty" id="empty-stock" hidden>
-                <h3>Пока пусто</h3>
-                <p>Добавь первый продукт, чтобы отслеживать его срок годности.</p>
-                <button class="add-button" id="stock-add-empty" type="button">
-                    Добавить продукт
-                </button>
+                <div class="empty-state">
+                    <span class="empty-state__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <use href="./icons.svg#package"></use>
+                        </svg>
+                    </span>
+
+                    <h3>Здесь пока нет продуктов</h3>
+
+                    <p>
+                        Добавь свой первый продукт, чтобы начать следить
+                        за домашними запасами ♡
+                    </p>
+
+                    <button class="add-button" id="stock-add-empty" type="button">
+                        <span aria-hidden="true">+</span> Добавить продукт
+                    </button>
+                </div>
             </div>
 
             <div class="products__empty" id="empty-search" hidden>
-                <h3>Ничего не найдено</h3>
-                <p>Измени запрос или выбери статус.</p>
+                <div class="empty-state">
+                    <span class="empty-state__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                            <path d="M16 16L21 21"></path>
+                        </svg>
+                    </span>
+
+                    <h3>Ничего не найдено</h3>
+
+                    <p>
+                        Попробуйте изменить поисковый запрос
+                        или сбросить фильтры.
+                    </p>
+
+                    <button class="add-button" id="reset-filters" type="button">
+                        Сбросить фильтры
+                    </button>
+                </div>
             </div>
         </section>
     </main>
@@ -491,7 +549,7 @@
             </div>
         </article>
     </template>
-    
+
     <dialog id="stock-panel" class="stock-panel"
         aria-labelledby="stock-title"
         aria-describedby="stock-description">

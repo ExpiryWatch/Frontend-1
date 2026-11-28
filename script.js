@@ -409,3 +409,17 @@ filtersToggle.addEventListener('click', () => {
         String(shouldOpen)
     );
 });
+
+const resetFiltersButton = document.querySelector('#reset-filters');
+
+resetFiltersButton.addEventListener('click', () => {
+    searchInput.value = '';
+    statusFilter.value = 'all';
+    locationFilter.value = 'all';
+    categoryFilter.value = 'all';
+    sortSelect.value = 'name';
+
+    updateSearch();
+    sortProducts();
+    searchInput.focus();
+});
