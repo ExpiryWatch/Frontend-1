@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Запасы</title>
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
+    >
     <link rel="stylesheet" href="style.css">
     <script src="./script.js" defer></script>
 </head>
@@ -11,22 +15,69 @@
     <div class="layout">
         <aside class="sidebar">
             <div class="sidebar__brand">
-                <strong>Запасы</strong>
-                <small>Домашний учёт</small>
+                <span class="sidebar__logo">
+                    <svg class="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"></path>
+                        <path d="M3 7L12 12L21 7M12 12V22M7.5 4.5L16.5 9.5"></path>
+                    </svg>
+                </span>
+
+                <div class="sidebar__brand-text">
+                    <strong>Запасы</strong>
+                    <small>Домашний учёт</small>
+                </div>
             </div>
+            
         
 
             <p class="sidebar__label">Меню</p>
 
             <nav class="sidebar__nav" aria-label="Основное меню">
-                <a>Главная</a>
-                <a href="./index.html" aria-current="page">Мои запасы</a>
-                <a>Категории</a>
-                <a>Места хранения</a>
+                <a>
+                    <svg class="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 10L12 3L21 10V21H15V14H9V21H3V10Z"></path>
+                    </svg>
+                    <span>Главная</span>
+                </a>
+                
+                <a href="./index.html" aria-current="page">
+                    <svg class="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3L21 8V18L12 23L3 18V8L12 3Z"></path>
+                        <path d="M3 8L12 13L21 8M12 13V23M7.5 5.5L16.5 10.5"></path>
+                    </svg>
+                    <span>Мои запасы</span>
+                </a>
+
+                <a>
+                    <svg class="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+                        <rect x="3" y="15" width="6" height="6" rx="1"></rect>
+                        <rect x="15" y="3" width="6" height="6" rx="1"></rect>
+                        <rect x="15" y="15" width="6" height="6" rx="1"></rect>
+                    </svg>
+                    <span>Категории</span>
+                </a>
+                    
+                <a>
+                    <svg class="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 4H21V21H3V4ZM12 4V21"></path>
+                        <path d="M9 10V14M15 10V14"></path>
+                    </svg>
+                    <span>Места хранения</span>
+                </a>
             </nav>
             <div class="sidebar__note">
-                <strong>Всё под контролем</strong>
-                <p>Проверяйте сроки регулярно</p>
+                <span class="sidebar__note-icon">
+                    <svg class="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7V12L15 14"></path>
+                    </svg>
+                </span>
+
+                <div>
+                    <strong>Всё под контролем</strong>
+                    <p>Проверяйте сроки регулярно</p>
+                </div>
             </div>
         </aside>
     
@@ -46,24 +97,114 @@
             </button>
         </header>
         <section class="stats" aria-label="Статистика продуктов">
-            <div class="stat-card">
-                <p class="stat-card__label">Всего продуктов</p>
-                <strong class="stat-card__value" data-stat="total">6</strong>
+            <div class="stat-card stat-card--with-icon">
+                <span class="stat-card__icon">
+                    <svg width="21" height="21" viewBox="0 0 21 21"
+                        fill="none" xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true">
+                        <path
+                            d = "M4.375 7H16.625V17.5H4.375V7M7 7V4.375C7 2.4433 8.5683 0.875 10.5 0.875C12.4317 0.875 14 2.4433 14 4.375V7"
+                            stroke = "currentColor"
+                            stroke-width = "1.575"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d = "M7.875 11.375H13.125"
+                            stroke="currentColor"
+                            stroke-width="1.575"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </span>
+                <div>
+                    <p class="stat-card__label">Всего продуктов</p>
+                    <strong class="stat-card__value" data-stat="total">0</strong>
+                </div>
             </div>
 
-            <div class="stat-card">
-                <p class="stat-card__label">Годны</p>
-                <strong class="stat-card__value" data-stat="good">2</strong>
+            <div class="stat-card stat-card--with-icon">
+                <span class="stat-card__icon stat-card__icon--good">
+                    <svg width="21" height="21" viewBox="0 0 21 21"
+                        fill="none" xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true">
+                        <path
+                            d="M2.625 10.5C2.625 14.8463 6.15367 18.375 10.5 18.375C14.8463 18.375 18.375 14.8463 18.375 10.5C18.375 6.15367 14.8463 2.625 10.5 2.625C6.15367 2.625 2.625 6.15367 2.625 10.5V10.5"
+                            stroke="currentColor"
+                            stroke-width="1.575"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                        d="M7 10.5L9.1875 12.6875L14.4375 7.875"
+                        stroke="currentColor"
+                        stroke-width="1.575"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                         />
+                    </svg>
+                </span>
+
+                <div>
+                    <p class="stat-card__label">Годны</p>
+                    <strong class="stat-card__value" data-stat="good">0</strong>
+                </div>
             </div>
 
-            <div class="stat-card">
-                <p class="stat-card__label">Скоро истекает</p>
-                <strong class="stat-card__value" data-stat="soon">2</strong>
+            <div class="stat-card stat-card--with-icon">
+                 <span class="stat-card__icon stat-card__icon--soon">
+                    <svg width="21" height="21" viewBox="0 0 21 21"
+                        fill="none" xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true">
+                        <path
+                        d="M2.625 10.5C2.625 14.8463 6.15367 18.375 10.5 18.375C14.8463 18.375 18.375 14.8463 18.375 10.5C18.375 6.15367 14.8463 2.625 10.5 2.625C6.15367 2.625 2.625 6.15367 2.625 10.5V10.5"
+                        stroke="currentColor"
+                        stroke-width="1.575"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        />
+                        <path
+                        d="M10.5 6.125V10.5L13.5625 12.25"
+                        stroke="currentColor"
+                        stroke-width="1.575"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        />
+                    </svg>
+                </span>
+
+                <div>
+                    <p class="stat-card__label">Скоро истекает</p>
+                    <strong class="stat-card__value" data-stat="soon">0</strong>
+                </div>
             </div>
 
-            <div class="stat-card">
-                <p class="stat-card__label">Просрочено</p>
-                <strong class="stat-card__value" data-stat="expired">1</strong>
+            <div class="stat-card stat-card--with-icon">
+                <span class="stat-card__icon stat-card__icon--expired">
+                    <svg width="21" height="21" viewBox="0 0 21 21"
+                        fill="none" xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true">
+                        <path
+                            d="M8.92504 3.5875L2.45004 14.875C2.13982 15.4121 2.13711 16.0733 2.44292 16.613C2.74872 17.1527 3.31734 17.4901 3.93754 17.5H17.0625C17.6827 17.4901 18.2514 17.1527 18.5572 16.613C18.863 16.0733 18.8603 15.4121 18.55 14.875L12.075 3.5875C11.7826 2.98377 11.1709 2.60031 10.5 2.60031C9.82922 2.60031 9.21744 2.98377 8.92504 3.5875V3.5875"
+                            stroke="currentColor"
+                            stroke-width="1.575"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="M10.5 7.875V11.375M10.5 14.875H10.5088"
+                            stroke="currentColor"
+                            stroke-width="1.575"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </span>
+
+                <div>
+                    <p class="stat-card__label">Просрочено</p>
+                    <strong class="stat-card__value" data-stat="expired">0</strong>
+                </div>
             </div>
         </section>
         
@@ -74,25 +215,83 @@
                     <span class="products__count">6 из 6</span>
                 </h2>
 
-                <div class="products__tools">
-                    <input
-                        class="products__search"
-                        type="search"
-                        placeholder="Найти продукт..."
-                        aria-label="Поиск продуктов"
-                    >
+                
 
-                    <select
-                        class="products__filter"
-                        aria-label="Фильтр по сроку годности"
+                <div class="products__tools">
+                    <div class="products__control">
+                        <svg class="products__control-icon"
+                            width="16" height="16" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                            <path d="M16 16L21 21"></path>
+                        </svg>
+
+                        <input 
+                            class="products__search"
+                            type="search"
+                            placeholder="Найти продукт..."
+                            aria-label="Поиск продуктов"
+                        >
+                    </div>
+                        
+                    <div class="products__control">
+                        <svg class="products__control-icon"
+                            width="16" height="16" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" aria-hidden="true">
+                            <path d="M3 6H21M6 12H18M10 18H14"></path>
+                        </svg>
+
+                        <select class="products__filter" aria-label="Фильтр по сроку годности">
+                            <option value="all">Все статусы</option>
+                            <option value="good">Годен</option>
+                            <option value="soon">Скоро истекает</option>
+                            <option value="expired">Просрочено</option>
+                            <option value="none">Срок не указан</option>   
+                        </select>
+                    </div>
+                    
+                    <button
+                        class="products__filters-toggle"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="extra-filters"
                     >
-                        <option value="all">Все статусы</option>
-                        <option value="good">Годен</option>
-                        <option value="soon">Скоро истекает</option>
-                        <option value="expired">Просрочено</option>
-                        <option value="none">Срок не указан</option>   
-                    </select>
-                    <select class="products__sort" aria-label="Сортировка продуктов">
+                        Фильтры
+                        <svg width="14" height="14" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M6 9L12 15L18 9"></path>
+                        </svg>
+                    </button>
+
+                    <div class="products__view" role="group" aria-label="Вид списка">
+                    <button type="button" data-view="cards" aria-pressed="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                        Карточки
+                    </button>
+                    <button type="button" data-view="table" aria-pressed="false">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <path d="M3 9H21M9 9V21M15 9V21"></path>
+                        </svg>
+                        Таблица
+                    </button>
+                </div>
+                </div>
+            </div>
+            
+            <div class="products__extra-tools" id="extra-filters" hidden>
+                <select class="products__sort" aria-label="Сортировка продуктов">
                         <option value="name">По названию</option>
                         <option value="expiry">По сроку годности</option>
                     </select>
@@ -108,7 +307,6 @@
                         <option value="grocery">Бакалея</option>
                         <option value="fruit">Фрукты и овощи</option>
                     </select>
-                </div>
             </div>
 
             <div class="products__list">
@@ -118,8 +316,8 @@
                         <p class="product-card__quantity">2 л</p>
                     </div>
 
-                    <p>Холодильник</p>
-                    <p>Годен до <time datetime="2026-11-25">25.11.2026</time></p>
+                    <p class="product-card__location">Холодильник</p>
+                    <p class="product-card__date">Годен до <time datetime="2026-11-25">25.11.2026</time></p>
 
                     <div class="product-card__footer">
                         <span class="product-card__status">Годен</span>
@@ -135,8 +333,8 @@
                         <p class="product-card__quantity">4 шт.</p>
                     </div>
 
-                    <p>Холодильник</p>
-                    <p>Годен до <time datetime="2026-11-15">15.11.2026</time></p>
+                    <p class="product-card__location">Холодильник</p>
+                    <p class="product-card__date">Годен до <time datetime="2026-11-15">15.11.2026</time></p>
 
                     <div class="product-card__footer">
                         <span class="product-card__status product-card__status--soon">
@@ -154,8 +352,8 @@
                         <p class="product-card__quantity">1 шт.</p>
                     </div>
 
-                    <p>Кухонный шкаф</p>
-                    <p>Годен до <time datetime="2026-11-12">12.11.2026</time></p>
+                    <p class="product-card__location">Кухонный шкаф</p>
+                    <p class="product-card__date">Годен до <time datetime="2026-11-12">12.11.2026</time></p>
 
                     <div class="product-card__footer">
                         <span class="product-card__status product-card__status--expired">
@@ -172,8 +370,8 @@
                         <h3>Рис</h3>
                         <p class="product-card__quantity">2 кг</p>
                     </div>
-                    <p>Кухонный шкаф</p>
-                    <p>Годен до <time datetime="2027-12-15">15.12.2027</time></p>
+                    <p class="product-card__location">Кухонный шкаф</p>
+                    <p class="product-card__date">Годен до <time datetime="2027-12-15">15.12.2027</time></p>
 
                     <div class="product-card__footer">
                         <span class="product-card__status">Годен</span>
@@ -188,8 +386,8 @@
                         <h3>Яблоки</h3>
                         <p class="product-card__quantity">1 кг</p> 
                     </div>
-                    <p>Холодильник</p>
-                    <p>Годен до <time datetime="2026-11-16">16.11.2026</time></p>
+                    <p class="product-card__location">Холодильник</p>
+                    <p class="product-card__date">Годен до <time datetime="2026-11-16">16.11.2026</time></p>
 
                     <div class="product-card__footer">
                         <span class="product-card__status product-card__status--soon">
@@ -206,8 +404,8 @@
                         <h3>Соль</h3>
                         <p class="product-card__quantity">1 кг</p>
                     </div>
-                    <p>Кухонный шкаф</p>
-                    <p>Срок не указан</p>
+                    <p class="product-card__location">Кухонный шкаф</p>
+                    <p class="product-card__date">Срок не указан</p>
 
                     <div class="product-card__footer">
                         <span class="product-card__status product-card__status--none">
@@ -220,6 +418,24 @@
                     </div>
                 </article>
             </div>
+
+            <div class="products__table-wrap" hidden>
+                <table class="products__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Наименование</th>
+                            <th scope="col">Количество</th>
+                            <th scope="col">Место хранения</th>
+                            <th scope="col">Срок годности</th>
+                            <th scope="col">Статус</th>
+                            <th scope="col">Действия</th>
+                        </tr>
+                    </thead>
+                     
+                    <tbody id="products-table-body"></tbody>
+                </table>
+            </div>
+
             <div class="products__empty" id="empty-stock" hidden>
                 <h3>Пока пусто</h3>
                 <p>Добавь первый продукт, чтобы отслеживать его срок годности.</p>
@@ -233,6 +449,33 @@
         </section>
     </main>
     </div>
+    <template id="product-template">
+        <article class="product-card">
+            <div>
+                <h3></h3>
+                <p class="product-card__quantity"></p>
+            </div>
+
+            <p class="product-card__location"></p>
+
+            <p class="product-card__date">
+                <time></time>
+            </p>
+
+            <div class="product-card__footer">
+                <span class="product-card__status"></span>
+
+                <div class="product-card__actions">
+                    <button type="button" class="product-card__edit">
+                        Редактировать
+                    </button>
+                    <button type="button" class="product-card__delete">
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        </article>
+    </template>
     <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-title">
         <h2 id="delete-title">Удалить продукт?</h2>
 
