@@ -1,4 +1,8 @@
-import { editProduct, openDeleteDialog } from './stock-form.js';
+import {
+    editProduct,
+    openDeleteDialog,
+    searchProducts
+} from './stock-form.js';
 const searchInput = document.querySelector('.products__search');
 const statusFilter = document.querySelector('.products__filter');
 const locationFilter = document.querySelector('.products__location');
@@ -6,6 +10,10 @@ const categoryFilter = document.querySelector('.products__category');
 const count = document.querySelector('.products__count');
 const emptyStock = document.querySelector('#empty-stock');
 const emptySearch = document.querySelector('#empty-search');
+
+let searchResultIds = null;
+let searchTimer = null;
+let searchRequestVersion = 0;
 
 function updateStats(cards) {
     const totals = {
@@ -34,15 +42,14 @@ function updateSearch() {
     addProductDetailsIcons(cards);
     addProductActionIcons(cards);
     updateStats(cards);
-    const query = searchInput.value.trim().toLowerCase();
     const selectedStatus = statusFilter.value;
     const selectedLocation = locationFilter.value;
     const selectedCategory = categoryFilter.value;
     let visibleCount = 0;
 
     for (const card of cards) {
-        const name = card.querySelector('h3').textContent.toLowerCase();
-        const matchesSearch = name.includes(query);
+    const matchesSearch = searchResultIds === null
+        || searchResultIds.has(card.dataset.id);
         const matchesStatus = selectedStatus == 'all' || card.dataset.status === selectedStatus;
 
         const matchesLocation = selectedLocation === 'all' || card.dataset.location === selectedLocation;
@@ -64,7 +71,7 @@ function updateSearch() {
     renderProductTable();
 }
 
-searchInput.addEventListener('input', updateSearch);
+searchInput.addEventListener('input', scheduleServerSearch);
 statusFilter.addEventListener('change', updateSearch);
 locationFilter.addEventListener('change', updateSearch);
 categoryFilter.addEventListener('change', updateSearch);
@@ -151,6 +158,10 @@ function createProductCard(item, locations) {
 }
 
 document.addEventListener('stocks-updated', (event) => {
+    clearTimeout(searchTimer);
+    searchRequestVersion += 1;
+    searchResultIds = null;
+
     const { products, storageLocations } = event.detail;
 
     const cards = products.map((product) => {
@@ -160,6 +171,10 @@ document.addEventListener('stocks-updated', (event) => {
     productList.replaceChildren(...cards);
     updateSearch();
     sortProducts();
+
+    if (searchInput.value.trim()) {
+        scheduleServerSearch();
+    }
 });
 
 function renderProductTable() {
@@ -419,7 +434,55 @@ resetFiltersButton.addEventListener('click', () => {
     categoryFilter.value = 'all';
     sortSelect.value = 'name';
 
-    updateSearch();
+    scheduleServerSearch();
     sortProducts();
     searchInput.focus();
 });
+
+function scheduleServerSearch() {
+    clearTimeout(searchTimer);
+
+    const version = ++searchRequestVersion;
+
+    searchTimer = setTimeout(() => {
+        runServerSearch(version);
+    }, 300);
+}
+
+async function runServerSearch(version) {
+    const section = document.querySelector('.products');
+    const loading = document.querySelector('#stock-loading');
+    const errorMessage = document.querySelector('#stock-page-error');
+    const retryButton = document.querySelector('#stock-retry');
+    const query = searchInput.value.trim();
+
+    section.dataset.state = 'loading';
+    section.setAttribute('aria-busy', 'true');
+    loading.hidden = false;
+    errorMessage.textContent = '';
+    retryButton.hidden = true;
+
+    try {
+        const products = await searchProducts(query);
+
+        if (version !== searchRequestVersion) return;
+
+        searchResultIds = new Set(
+            products.map(product => String(product.id))
+        );
+
+        updateSearch();
+        section.dataset.state = 'ready';
+    } catch (error) {
+        if (version !== searchRequestVersion) return;
+
+        section.dataset.state = 'error';
+        errorMessage.textContent = error.message;
+        retryButton.hidden = false;
+    } finally {
+        if (version === searchRequestVersion) {
+            loading.hidden = true;
+            section.setAttribute('aria-busy', 'false');
+        }
+    }
+}

@@ -451,3 +451,11 @@ deleteConfirm.addEventListener('click', async () => {
 retryButton.addEventListener('click', loadInventory);
 
 loadInventory();
+
+export async function searchProducts(query) {
+    const params = new URLSearchParams({
+        q: query.trim()
+    });
+
+    return request(`${inventoryPath}?${params.toString()}`);
+}
