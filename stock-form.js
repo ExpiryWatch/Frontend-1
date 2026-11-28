@@ -452,10 +452,40 @@ retryButton.addEventListener('click', loadInventory);
 
 loadInventory();
 
-export async function searchProducts(query) {
+export async function searchProducts(query, {
+    status = 'all',
+    category = 'all',
+    location = 'all',
+    sort = 'name'
+} = {}) {
     const params = new URLSearchParams({
-        q: query.trim()
+        q: query.trim(),
+        sort,
+        order: 'asc'
     });
 
+    const statuses = {
+        good: 'fresh',
+        soon: 'expiring_soon',
+        expired: 'expired',
+        none: 'no_date'
+    };
+
+    if (status !== 'all') {
+        params.set('status', statuses[status]);
+    }
+
+    if (category !== 'all') {
+        params.set('category_id', category);
+    }
+
+    if (location !== 'all') {
+        params.set('storage_location_id', location);
+    }
+
     return request(`${inventoryPath}?${params.toString()}`);
+}
+
+export async function getStats() {
+    return request('/stats/');
 }

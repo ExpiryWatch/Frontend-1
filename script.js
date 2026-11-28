@@ -1,7 +1,8 @@
 import {
     editProduct,
     openDeleteDialog,
-    searchProducts
+    searchProducts,
+    getStats
 } from './stock-form.js';
 const searchInput = document.querySelector('.products__search');
 const statusFilter = document.querySelector('.products__filter');
@@ -15,46 +16,59 @@ let searchResultIds = null;
 let searchTimer = null;
 let searchRequestVersion = 0;
 
-function updateStats(cards) {
-    const totals = {
-        total: cards.length,
-        good: 0,
-        soon: 0,
-        expired: 0,
-        none: 0,
+let statsRequestVersion = 0;
+
+async function updateStats() {
+    const version = ++statsRequestVersion;
+    const values = document.querySelectorAll('[data-stat]');
+
+    const keys = {
+        total: 'total',
+        good: 'fresh',
+        soon: 'expiring_soon',
+        expired: 'expired',
+        none: 'no_date'
     };
 
-    for (const card of cards) {
-        const status = card.dataset.status;
-        totals[status] += 1;
-    }
+    try {
+        const stats = await getStats();
 
-    const statValues = document.querySelectorAll('[data-stat]');
+        if (version !== statsRequestVersion) return;
 
-    for (const value of statValues) {
-        value.textContent = totals[value.dataset.stat];
+        for (const value of values) {
+            value.textContent = stats[keys[value.dataset.stat]];
+            value.removeAttribute('title');
+        }
+    } catch (error) {
+        if (version !== statsRequestVersion) return;
+
+        for (const value of values) {
+            value.textContent = '—';
+            value.title = 'Не удалось загрузить статистику';
+        }
+
+        document.querySelector('#stock-page-error').textContent =
+            `Не удалось загрузить статистику: ${error.message}`;
+
+        document.querySelector('#stock-retry').hidden = false;
     }
 }
 
 function updateSearch() {
-    const cards = document.querySelectorAll('.products__list .product-card');
+    const cards = document.querySelectorAll(
+        '.products__list .product-card'
+    );
+
     addProductIcons(cards);
     addProductDetailsIcons(cards);
     addProductActionIcons(cards);
-    updateStats(cards);
-    const selectedStatus = statusFilter.value;
-    const selectedLocation = locationFilter.value;
-    const selectedCategory = categoryFilter.value;
+
     let visibleCount = 0;
 
     for (const card of cards) {
-    const matchesSearch = searchResultIds === null
-        || searchResultIds.has(card.dataset.id);
-        const matchesStatus = selectedStatus == 'all' || card.dataset.status === selectedStatus;
+        const isVisible = searchResultIds === null
+            || searchResultIds.has(card.dataset.id);
 
-        const matchesLocation = selectedLocation === 'all' || card.dataset.location === selectedLocation;
-        const matchesCategory = selectedCategory === 'all' || card.dataset.category === selectedCategory;
-        const isVisible = matchesSearch && matchesStatus && matchesLocation && matchesCategory;
         card.hidden = !isVisible;
 
         if (isVisible) {
@@ -63,6 +77,7 @@ function updateSearch() {
     }
 
     count.textContent = `${visibleCount} из ${cards.length}`;
+
     const hasProducts = cards.length > 0;
 
     emptyStock.hidden = hasProducts;
@@ -72,37 +87,15 @@ function updateSearch() {
 }
 
 searchInput.addEventListener('input', scheduleServerSearch);
-statusFilter.addEventListener('change', updateSearch);
-locationFilter.addEventListener('change', updateSearch);
-categoryFilter.addEventListener('change', updateSearch);
+statusFilter.addEventListener('change', scheduleServerSearch);
+locationFilter.addEventListener('change', scheduleServerSearch);
+categoryFilter.addEventListener('change', scheduleServerSearch);
 updateSearch();
 
 const sortSelect = document.querySelector('.products__sort');
 const productList = document.querySelector('.products__list');
 
-function sortProducts() {
-    const cards = Array.from(productList.querySelectorAll('.product-card'));
-
-    cards.sort((first, second) => {
-        if (sortSelect.value === 'expiry') {
-            const firstDate = first.querySelector('time')?.dateTime ?? '9999-12-31';
-            const secondDate = second.querySelector('time')?.dateTime ?? '9999-12-31';
-
-            return firstDate.localeCompare(secondDate);
-        }
-
-        const firstName = first.querySelector('h3').textContent.trim();
-        const secondName = second.querySelector('h3').textContent.trim();
-
-        return firstName.localeCompare(secondName, 'ru');
-    });
-
-    productList.append(...cards);
-    renderProductTable();
-}
-
-sortSelect.addEventListener('change', sortProducts);
-sortProducts();
+sortSelect.addEventListener('change', scheduleServerSearch);
 
 function createProductCard(item, locations) {
     const template = document.querySelector('#product-template');
@@ -170,11 +163,9 @@ document.addEventListener('stocks-updated', (event) => {
 
     productList.replaceChildren(...cards);
     updateSearch();
-    sortProducts();
+    updateStats();
 
-    if (searchInput.value.trim()) {
-        scheduleServerSearch();
-    }
+    scheduleServerSearch();
 });
 
 function renderProductTable() {
@@ -435,7 +426,6 @@ resetFiltersButton.addEventListener('click', () => {
     sortSelect.value = 'name';
 
     scheduleServerSearch();
-    sortProducts();
     searchInput.focus();
 });
 
@@ -463,13 +453,29 @@ async function runServerSearch(version) {
     retryButton.hidden = true;
 
     try {
-        const products = await searchProducts(query);
+        const products = await searchProducts(query, {
+            status: statusFilter.value,
+            category: categoryFilter.value,
+            location: locationFilter.value,
+            sort: sortSelect.value
+        });
 
         if (version !== searchRequestVersion) return;
 
         searchResultIds = new Set(
             products.map(product => String(product.id))
         );
+
+        const cardsById = new Map(
+            Array.from(productList.querySelectorAll('.product-card'))
+                .map(card => [card.dataset.id, card])
+        );
+
+        const orderedCards = products
+            .map(product => cardsById.get(String(product.id)))
+            .filter(Boolean);
+
+        productList.append(...orderedCards);
 
         updateSearch();
         section.dataset.state = 'ready';
