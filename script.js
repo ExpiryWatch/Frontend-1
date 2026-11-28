@@ -1,3 +1,4 @@
+import { editProduct, openDeleteDialog } from './stock-form.js';
 const searchInput = document.querySelector('.products__search');
 const statusFilter = document.querySelector('.products__filter');
 const locationFilter = document.querySelector('.products__location');
@@ -69,33 +70,6 @@ locationFilter.addEventListener('change', updateSearch);
 categoryFilter.addEventListener('change', updateSearch);
 updateSearch();
 
-const deleteDialog = document.querySelector('#delete-dialog');
-const deleteName = document.querySelector('#delete-name');
-const deleteButtons = document.querySelectorAll('.product-card__delete');
-
-let cardToDelete = null;
-
-for (const button of deleteButtons) {
-    button.addEventListener('click', () => {
-        cardToDelete = button.closest('.product-card');
-        deleteName.textContent = cardToDelete.querySelector('h3').textContent.trim();
-
-        deleteDialog.returnValue = '',
-        deleteDialog.showModal();
-    });
-}
-
-deleteDialog.addEventListener('close', () => {
-    if (deleteDialog.returnValue === 'confirm' && cardToDelete) {
-        cardToDelete.remove();
-        updateSearch();
-        searchInput.focus();
-    }
-
-    cardToDelete = null;
-});
-
-
 const sortSelect = document.querySelector('.products__sort');
 const productList = document.querySelector('.products__list');
 
@@ -123,18 +97,18 @@ function sortProducts() {
 sortSelect.addEventListener('change', sortProducts);
 sortProducts();
 
-function createProductCard(item) {
+function createProductCard(item, locations) {
     const template = document.querySelector('#product-template');
     const card = template.content.firstElementChild.cloneNode(true);
 
     const statuses = {
-        valid: { code: 'good', label: 'Годен' },
+        fresh: { code: 'good', label: 'Годен' },
         expiring_soon: { code: 'soon', label: 'Скоро истекает' },
         expired: { code: 'expired', label: 'Просрочено' },
-        no_expiration: { code: 'none', label: 'Срок не указан' },
+        no_date: { code: 'none', label: 'Срок не указан' },
     };
 
-    const status = statuses[item.status];
+    const status = statuses[item.status] ?? statuses.no_date;
 
     card.dataset.id = item.id;
     card.dataset.status = status.code;
@@ -143,19 +117,18 @@ function createProductCard(item) {
 
     card.querySelector('h3').textContent = item.name;
 
-    card.querySelector('.product-card__quantity').textContent = `${item.quantity} ${item.unit ?? ''}`.trim();
+    card.querySelector('.product-card__quantity').textContent =
+        `${item.quantity} ${item.unit ?? ''}`.trim();
 
-    card.querySelector('.product-card__location').textContent= item.storage_location_id
-        ?  `Место хранения №${item.storage_location_id}`
-        :   `Место хранения не указано`;
+    card.querySelector('.product-card__location').textContent =
+        locations.get(item.storage_location_id) ?? 'Место хранения не указано';
 
     const dateElement = card.querySelector('.product-card__date');
 
-    if (item.expiration_date) {
+    if (item.expiry_date) {
         const time = dateElement.querySelector('time');
-        time.dateTime = item.expiration_date;
-        time.textContent = item.expiration_date.split('-').reverse().join('.');
-        time.before('Годен до ');
+        time.dateTime = item.expiry_date;
+        time.textContent = item.expiry_date.split('-').reverse().join('.');
     } else {
         dateElement.textContent = 'Срок не указан';
     }
@@ -164,36 +137,30 @@ function createProductCard(item) {
     badge.textContent = status.label;
     badge.classList.add(`product-card__status--${status.code}`);
 
+    const editButton = card.querySelector('.product-card__edit');
+
+    editButton.addEventListener('click', () => {
+        editProduct(item.id, editButton);
+    });
+
     card.querySelector('.product-card__delete').addEventListener('click', () => {
-        cardToDelete = card;
-        deleteName.textContent = item.name;
-        deleteDialog.returnValue = '';
-        deleteDialog.showModal();
+        openDeleteDialog(item);
     });
 
     return card;
 }
 
-async function loadItems() {
-    try {
-        const response = await fetch('http://127.0.0.1:8000/api/items')
+document.addEventListener('stocks-updated', (event) => {
+    const { products, storageLocations } = event.detail;
 
-        if (!response.ok) {
-            throw new Error(`Ошибка сервера: ${response.status}`);
-        }
+    const cards = products.map((product) => {
+        return createProductCard(product, storageLocations);
+    });
 
-        const items = await response.json();
-        const newCards = items.map(createProductCard);
-
-        productList.replaceChildren(...newCards);
-        sortProducts();
-        updateSearch();
-    } catch (error) {
-        console.error('Не удалось загрузить продукты', error);
-    }
-}
-
-loadItems()
+    productList.replaceChildren(...cards);
+    updateSearch();
+    sortProducts();
+});
 
 function renderProductTable() {
     const tableBody = document.querySelector('#products-table-body');

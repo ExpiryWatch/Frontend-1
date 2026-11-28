@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-api-base="http://127.0.0.1:8001">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +8,9 @@
         rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
     >
+    <link rel="stylesheet" href="stock-form.css">
     <link rel="stylesheet" href="style.css">
-    <script src="./script.js" defer></script>
+    <script type="module" src="./script.js"></script>
 </head>
 <body>
     <div class="layout">
@@ -92,10 +93,22 @@
                 </p>
             </div>
 
-            <button class="add-button" type="button">
-                <span aria-hidden="true">+ Добавить продукт</span>
+            <button class="add-button" id="stock-add" type="button">
+                <span aria-hidden="true">+</span> Добавить продукт
             </button>
         </header>
+        <p id="stock-status" role="status"></p>
+
+        <div>
+            <p id="stock-page-error" class="stock-error" role="alert"></p>
+            <button id="stock-retry" type="button" hidden>
+                Повторить загрузку
+            </button>
+        </div>
+
+        <p id="stock-loading" role="status" hidden>
+            Загружаем продукты…
+        </p>
         <section class="stats" aria-label="Статистика продуктов">
             <div class="stat-card stat-card--with-icon">
                 <span class="stat-card__icon">
@@ -439,7 +452,9 @@
             <div class="products__empty" id="empty-stock" hidden>
                 <h3>Пока пусто</h3>
                 <p>Добавь первый продукт, чтобы отслеживать его срок годности.</p>
-                <button class="add-button" type="button">Добавить продукт</button>
+                <button class="add-button" id="stock-add-empty" type="button">
+                    Добавить продукт
+                </button>
             </div>
 
             <div class="products__empty" id="empty-search" hidden>
@@ -476,19 +491,141 @@
             </div>
         </article>
     </template>
-    <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-title">
-        <h2 id="delete-title">Удалить продукт?</h2>
+    
+    <dialog id="stock-panel" class="stock-panel"
+        aria-labelledby="stock-title"
+        aria-describedby="stock-description">
 
-        <p>
-            Удалить "<strong id="delete-name"></strong>" из запасов?
+        <header class="stock-header">
+            <h2 id="stock-title">Добавить продукт</h2>
+            <p id="stock-description">
+                Заполни информацию о новом продукте ♡
+            </p>
+            <button id="stock-close" class="stock-close"
+                type="button" aria-label="Закрыть форму">×</button>
+        </header>
+
+        <form id="stock-form" class="stock-form" novalidate>
+            <div class="stock-field">
+                <label for="stock-field-name">
+                    Наименование продукта
+                    <span class="stock-required" aria-hidden="true">*</span>
+                </label>
+                <input id="stock-field-name" name="name"
+                    required autofocus placeholder="Например, творог"
+                    aria-describedby="error-name">
+                <span id="error-name" class="stock-error"></span>
+            </div>
+
+            <div class="stock-row">
+                <div class="stock-field">
+                    <label for="stock-field-quantity">
+                        Количество
+                        <span class="stock-required" aria-hidden="true">*</span>
+                    </label>
+                    <input id="stock-field-quantity" name="quantity"
+                        type="number" inputmode="numeric"
+                        min="1" max="99999999" step="1"
+                        placeholder="0" required
+                        aria-describedby="error-quantity">
+                    <span id="error-quantity" class="stock-error"></span>
+                </div>
+
+                <div class="stock-field">
+                    <label for="stock-field-unit">Единица измерения</label>
+                    <select id="stock-field-unit" name="unit"
+                        aria-describedby="error-unit">
+                        <option value="шт">шт.</option>
+                        <option value="кг">кг</option>
+                        <option value="г">г</option>
+                        <option value="л">л</option>
+                        <option value="мл">мл</option>
+                        <option value="уп">уп.</option>
+                    </select>
+                    <span id="error-unit" class="stock-error"></span>
+                </div>
+            </div>
+
+            <div class="stock-field">
+                <label for="stock-field-category_id">Категория</label>
+                <select id="stock-field-category_id" name="category_id"
+                    aria-describedby="error-category_id">
+                    <option value="">Выберите категорию</option>
+                </select>
+                <span id="error-category_id" class="stock-error"></span>
+            </div>
+
+            <div class="stock-field">
+                <label for="stock-field-storage_location_id">Место хранения</label>
+                <select id="stock-field-storage_location_id"
+                    name="storage_location_id"
+                    aria-describedby="error-storage_location_id">
+                    <option value="">Выберите место хранения</option>
+                </select>
+                <span id="error-storage_location_id" class="stock-error"></span>
+            </div>
+
+            <div class="stock-row">
+                <div class="stock-field">
+                    <label for="stock-field-purchase_date">Дата приобретения</label>
+                    <input id="stock-field-purchase_date"
+                        name="purchase_date" type="date"
+                        aria-describedby="error-purchase_date">
+                    <span id="error-purchase_date" class="stock-error"></span>
+                </div>
+
+                <div class="stock-field">
+                    <label for="stock-field-expiry_date">Срок годности</label>
+                    <input id="stock-field-expiry_date"
+                        name="expiry_date" type="date"
+                        aria-describedby="error-expiry_date">
+                    <span id="error-expiry_date" class="stock-error"></span>
+                </div>
+            </div>
+
+            <div class="stock-field">
+                <label for="stock-field-comment">Комментарий</label>
+                <textarea id="stock-field-comment" name="comment"
+                    rows="2" placeholder="Дополнительная информация о продукте"
+                    aria-describedby="error-comment"></textarea>
+                <span id="error-comment" class="stock-error"></span>
+            </div>
+
+            <p id="stock-form-error" class="stock-error" role="alert"></p>
+
+            <footer class="stock-actions">
+                <button id="stock-cancel" class="stock-cancel"
+                    type="button">Отмена</button>
+                <button id="stock-save" class="stock-save"
+                    type="submit">Сохранить продукт</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog id="stock-delete-dialog" class="stock-delete-dialog"
+        aria-labelledby="stock-delete-title"
+        aria-describedby="stock-delete-text">
+
+        <div class="stock-delete-icon" aria-hidden="true">
+            <span class="stock-delete-bin"></span>
+        </div>
+
+        <h2 id="stock-delete-title">Удалить продукт?</h2>
+
+        <p id="stock-delete-text">
+            Вы уверены, что хотите удалить
+            <strong>«<span id="stock-delete-name"></span>»</strong>?
+            Это действие нельзя отменить.
         </p>
 
-        <form method="dialog" class="delete-dialog__actions">
-            <button type="submit" value="canсel" autofocus>Отмена</button>
-            <button type="submit" value="confirm" class="delete-dialog__confirm">
-                Удалить
-            </button>
-        </form>
+        <p id="stock-delete-error" class="stock-error" role="alert"></p>
+
+        <footer class="stock-actions">
+            <button id="stock-delete-cancel" class="stock-cancel"
+                type="button" autofocus>Отмена</button>
+
+            <button id="stock-delete-confirm" class="stock-danger"
+                type="button">Удалить</button>
+        </footer>
     </dialog>
 </body>
 </html>
